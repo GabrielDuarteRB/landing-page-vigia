@@ -52,8 +52,8 @@ npm run dev
 
 ## Configurando o webhook (Google Sheets)
 
-1. Crie uma planilha nova no Google Sheets com colunas:
-   `timestamp | nome | whatsapp | price_range | source | user_agent | referrer`
+1. Crie uma planilha nova no Google Sheets com colunas (NESTA ORDEM):
+   `timestamp | nome | email | whatsapp | price_range | source | user_agent | referrer`
 2. Abra **Extensões → Apps Script**
 3. Cole o conteúdo de `scripts/apps-script-webhook.gs` no editor
 4. **Implantar → Nova implantação → App da Web**
@@ -61,6 +61,10 @@ npm run dev
    - Acesso: **Qualquer pessoa**
 5. Copie a URL `/exec` e coloque em `.env.local` como `NEXT_PUBLIC_WAITLIST_WEBHOOK_URL`
 6. Pronto — cada submit do form vira uma nova linha na planilha
+
+> O form da LP usa um único campo "Contato" que aceita email OU WhatsApp
+> (auto-detectado). Na planilha, um dos dois sempre fica vazio por linha.
+> O campo `source` indica de qual seção o lead veio: `hero`, `pricing` ou `final`.
 
 ## Design system
 
@@ -75,27 +79,34 @@ Cores e tokens definidos em `app/globals.css` (CSS variables) e `tailwind.config
 
 ## Seções da LP
 
-1. **Hero** — dor + promessa + form + status bar animada
+1. **Hero** — dor + promessa + CTA âncora (rola até #preco) + status bar animada
 2. **Como funciona** — 3 passos
 3. **Diferenciais** — 5 cards (white label em destaque com badge "Top 1")
 4. **White label** — mockup de status page + alerta WhatsApp
 5. **Depoimentos** — 3 placeholders para beta testers
-6. **Preço** — questionário de 7 faixas + form com desconto de fundador
+6. **Preço** — questionário de 7 faixas + form com desconto de fundador (`#preco`)
 7. **FAQ** — 5 perguntas com accordion
-8. **CTA final** — vagas limitadas (50 agências) + form
+8. **CTA final** — vagas limitadas (50 agências) + form (último ponto de conversão)
 9. **Footer** — contato + redes sociais
 
-## CTAs (todos apontam para o mesmo objetivo)
+## CTAs (todos apontam para o mesmo objetivo: o form de #preco)
 
-- Hero: "Entrar na lista de espera"
-- Pricing: "Quero meu desconto de fundador"
-- Final: "Garantir minha vaga"
+- Header / Hero / nav links: link âncora `#preco` (CSS `scroll-behavior: smooth`)
+- Pricing (formulário principal): "Quero meu desconto de fundador"
+- FinalCTA (formulário secundário, no fim da página): "Garantir minha vaga"
+
+Todos os links de CTA usam navegação por âncora nativa — zero JavaScript,
+melhor performance e acessibilidade. O `scroll-margin-top: 5rem` no CSS
+compensa o header fixo.
 
 ## Validação pós-implantação
 
 - [ ] Lighthouse mobile ≥ 95 em todas as categorias
-- [ ] Form submete em hero, pricing e final
-- [ ] Planilha recebe linhas com `source` correto
+- [ ] Form em `#preco` aceita email OU WhatsApp, e valida cada um corretamente
+- [ ] Form em `#final-cta` aceita email OU WhatsApp, e valida cada um corretamente
+- [ ] Planilha recebe linhas com `email` OU `whatsapp` preenchido (nunca os dois vazios)
+- [ ] Coluna `source` corretamente preenchida (`hero` / `pricing` / `final`)
 - [ ] Coluna `price_range` preenchida quando vier da seção de preço
+- [ ] Scroll do CTA do hero (e do header) rola suave até `#preco` com offset do header
 - [ ] Responsivo em 360px, 768px e 1280px
 - [ ] Acessibilidade: navegação por teclado, labels associados

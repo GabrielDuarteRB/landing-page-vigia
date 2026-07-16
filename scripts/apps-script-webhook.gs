@@ -2,8 +2,10 @@
  * Google Apps Script — Webhook da lista de espera VIGIA
  * -------------------------------------------------------
  * 1. Crie uma Google Sheet nova (ex: "VIGIA — Lista de Espera").
- * 2. Crie um cabeçalho na primeira linha com as colunas:
- *      timestamp | nome | whatsapp | price_range | source | user_agent | referrer
+ * 2. Crie um cabeçalho na primeira linha com as colunas (NESTA ORDEM):
+ *
+ *      timestamp | nome | email | whatsapp | price_range | source | user_agent | referrer
+ *
  * 3. No menu: Extensões → Apps Script.
  * 4. Cole o conteúdo deste arquivo no editor, salvando como projeto.
  * 5. Clique em Implantar → Nova implantação → App da Web.
@@ -13,6 +15,9 @@
  *      NEXT_PUBLIC_WAITLIST_WEBHOOK_URL no .env do projeto VIGIA.
  *
  * Cada submissão do formulário da LP vira uma nova linha na planilha.
+ * O usuário da LP preenche UM único campo (contato) que pode ser email
+ * OU WhatsApp — aqui eles são salvos em colunas separadas (uma sempre
+ * vazia, exceto se você evoluir o form pra aceitar os dois).
  */
 
 const SHEET_NAME = "Leads"; // ajuste se sua aba tiver outro nome
@@ -28,6 +33,7 @@ function doPost(e) {
     sheet.appendRow([
       data.timestamp || new Date().toISOString(),
       data.nome || "",
+      data.email || "",
       data.whatsapp || "",
       data.price_range || "",
       data.source || "",
@@ -45,7 +51,7 @@ function doPost(e) {
   }
 }
 
-// Necessário para o Apps Script aceitar OPTIONS preflight em alguns casos.
+// Necessário para o Apps Script aceitar a verificação inicial.
 function doGet() {
   return ContentService.createTextOutput(
     JSON.stringify({ ok: true, message: "VIGIA webhook ativo" })

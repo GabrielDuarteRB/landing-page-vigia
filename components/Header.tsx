@@ -15,11 +15,6 @@ export function Header() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  const scrollToForm = () => {
-    const el = document.getElementById("waitlist-hero");
-    el?.scrollIntoView({ behavior: "smooth", block: "center" });
-  };
-
   return (
     <header
       className={cn(
@@ -71,12 +66,12 @@ export function Header() {
           </a>
         </nav>
 
-        <button
-          onClick={scrollToForm}
+        <a
+          href="#preco"
           className="inline-flex h-9 items-center justify-center rounded-full bg-vigia-teal px-4 text-xs font-semibold text-white shadow-md shadow-vigia-teal/20 transition-all hover:bg-vigia-teal-hover hover:shadow-lg hover:shadow-vigia-teal/40 sm:h-10 sm:px-5 sm:text-sm"
         >
           Lista de espera
-        </button>
+        </a>
       </div>
     </header>
   );

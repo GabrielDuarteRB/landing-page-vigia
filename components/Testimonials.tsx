@@ -1,32 +1,32 @@
 "use client";
 
-import { Quote } from "lucide-react";
+//import { Quote } from "lucide-react";
 
-import { cn } from "@/lib/utils";
+//import { cn } from "@/lib/utils";
 
-const TESTIMONIALS = [
-  {
-    quote:
-      "Antes eu só ficava sabendo que o site caiu quando o cliente mandava mensagem. Agora recebo no WhatsApp antes dele perceber.",
-    name: "[Beta tester #1]",
-    role: "Agência de 12 clientes · São Paulo",
-    initial: "B",
-  },
-  {
-    quote:
-      "O cliente vê a status page com a nossa marca. Ele acha que é uma ferramenta que a gente desenvolveu. Não tem preço.",
-    name: "[Beta tester #2]",
-    role: "Desenvolvimento sob medida · Curitiba",
-    initial: "B",
-  },
-  {
-    quote:
-      "O lance dos 3 checks é o que me ganhou. UptimeRobot me acordou às 4h por causa de um blip de meio segundo. Aqui isso não acontece.",
-    name: "[Beta tester #3]",
-    role: "Agência de e-commerce · Recife",
-    initial: "B",
-  },
-];
+//const TESTIMONIALS = [
+//  {
+//    quote:
+//      "Antes eu só ficava sabendo que o site caiu quando o cliente mandava mensagem. Agora recebo no WhatsApp antes dele perceber.",
+//    name: "[Beta tester #1]",
+//    role: "Agência de 12 clientes · São Paulo",
+//    initial: "B",
+//  },
+//  {
+//    quote:
+//      "O cliente vê a status page com a nossa marca. Ele acha que é uma ferramenta que a gente desenvolveu. Não tem preço.",
+//    name: "[Beta tester #2]",
+//    role: "Desenvolvimento sob medida · Curitiba",
+//    initial: "B",
+//  },
+//  {
+//    quote:
+//      "O lance dos 3 checks é o que me ganhou. UptimeRobot me acordou às 4h por causa de um blip de meio segundo. Aqui isso não acontece.",
+//    name: "[Beta tester #3]",
+//    role: "Agência de e-commerce · Recife",
+//    initial: "B",
+//  },
+//];
 
 export function Testimonials() {
   return (

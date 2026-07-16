@@ -1,9 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Activity, ShieldCheck, Zap, Users } from "lucide-react";
+import { Activity, ArrowRight, ShieldCheck, Zap, Users } from "lucide-react";
 
-import { WaitlistForm } from "@/components/WaitlistForm";
 import { Badge } from "@/components/ui/badge";
 
 function useCountUp(target: number, duration = 1200) {
@@ -90,12 +89,22 @@ export function Hero() {
           </p>
 
           <div
-            className="mx-auto mt-10 max-w-2xl animate-fade-up"
+            className="mt-10 flex flex-col items-center gap-3 sm:flex-row sm:justify-center animate-fade-up"
             style={{ animationDelay: "320ms" }}
           >
-            <div className="rounded-3xl border border-white/10 bg-white/[0.03] p-4 backdrop-blur-sm sm:p-6">
-              <WaitlistForm source="hero" />
-            </div>
+            <a
+              href="#preco"
+              className="group inline-flex h-14 w-full items-center justify-center gap-2 rounded-full bg-vigia-teal px-8 text-base font-semibold text-white shadow-lg shadow-vigia-teal/25 transition-all duration-300 hover:bg-vigia-teal-hover hover:shadow-xl hover:shadow-vigia-teal/45 hover:-translate-y-0.5 sm:w-auto sm:text-lg"
+            >
+              Entrar na lista de espera
+              <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+            </a>
+            <a
+              href="#como-funciona"
+              className="inline-flex h-14 w-full items-center justify-center gap-2 rounded-full border border-white/15 bg-white/5 px-6 text-base font-semibold text-white/85 backdrop-blur-sm transition-all hover:border-white/30 hover:bg-white/10 sm:w-auto"
+            >
+              Ver como funciona
+            </a>
           </div>
 
           <div
@@ -109,6 +118,13 @@ export function Hero() {
             <div className="flex items-center gap-1.5">
               <Zap className="h-3.5 w-3.5 text-vigia-teal" />
               Acesso antecipado vitalício pra fundadores
+            </div>
+            <div className="flex items-center gap-1.5">
+              <Users className="h-3.5 w-3.5 text-vigia-teal" />
+              <span>
+                <strong className="font-semibold text-white">{count}</strong>{" "}
+                agências já na lista
+              </span>
             </div>
           </div>
         </div>

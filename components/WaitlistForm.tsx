@@ -8,7 +8,9 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
   formatWhatsapp,
+  isValidEmail,
   isValidWhatsapp,
+  normalizeWhatsapp,
   submitWaitlist,
   type WaitlistSource,
 } from "@/lib/webhook";
@@ -34,6 +36,20 @@ const PRICE_OPTIONS: { value: string; label: string }[] = [
   { value: "69.99", label: "R$ 69,99" },
 ];
 
+/**
+ * Detecta o tipo de contato digitado:
+ * - contém "@" → email
+ * - contém qualquer dígito → WhatsApp
+ * - caso contrário, desconhecido (texto livre)
+ */
+function detectContactType(
+  value: string
+): "email" | "whatsapp" | "unknown" {
+  if (value.includes("@")) return "email";
+  if (/\d/.test(value)) return "whatsapp";
+  return "unknown";
+}
+
 export function WaitlistForm({
   source,
   priceRange,
@@ -44,10 +60,10 @@ export function WaitlistForm({
   compact = false,
 }: WaitlistFormProps) {
   const nomeId = useId();
-  const whatsappId = useId();
+  const contatoId = useId();
 
   const [nome, setNome] = useState("");
-  const [whatsapp, setWhatsapp] = useState("");
+  const [contato, setContato] = useState("");
   const [selectedRange, setSelectedRange] = useState<string | undefined>(
     priceRange
   );
@@ -55,7 +71,20 @@ export function WaitlistForm({
     "idle" | "loading" | "success" | "error"
   >("idle");
   const [errorMsg, setErrorMsg] = useState("");
-  const [whatsappError, setWhatsappError] = useState("");
+  const [contatoError, setContatoError] = useState("");
+
+  const handleContatoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const raw = e.target.value;
+    const type = detectContactType(raw);
+
+    if (type === "whatsapp") {
+      setContato(formatWhatsapp(raw));
+    } else {
+      setContato(raw);
+    }
+
+    if (contatoError) setContatoError("");
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -64,22 +93,47 @@ export function WaitlistForm({
       setErrorMsg("Coloca teu nome aí.");
       return;
     }
-    if (!isValidWhatsapp(whatsapp)) {
-      setWhatsappError("WhatsApp inválido. Ex: (11) 91234-5678");
+
+    const trimmedContato = contato.trim();
+    if (trimmedContato.length === 0) {
+      setContatoError("Coloca teu email ou WhatsApp.");
+      setErrorMsg("");
       return;
     }
+
+    const type = detectContactType(trimmedContato);
+    if (type === "email" && !isValidEmail(trimmedContato)) {
+      setContatoError("Esse email não parece válido. Dá uma olhada?");
+      setErrorMsg("");
+      return;
+    }
+    if (type === "whatsapp" && !isValidWhatsapp(trimmedContato)) {
+      setContatoError("Esse WhatsApp não tá completo. Ex: (11) 91234-5678");
+      setErrorMsg("");
+      return;
+    }
+    if (type === "unknown") {
+      setContatoError(
+        "Coloca um email ou WhatsApp válido. Ex: voce@email.com ou (11) 91234-5678"
+      );
+      setErrorMsg("");
+      return;
+    }
+
     if (showPriceQuestion && !selectedRange) {
       setErrorMsg("Escolhe uma faixa de preço pra continuar.");
       return;
     }
 
     setErrorMsg("");
-    setWhatsappError("");
+    setContatoError("");
     setStatus("loading");
 
     const result = await submitWaitlist({
       nome,
-      whatsapp,
+      email: type === "email" ? trimmedContato : "",
+      whatsapp:
+        type === "whatsapp" ? normalizeWhatsapp(trimmedContato) : "",
       price_range: selectedRange,
       source,
     });
@@ -107,8 +161,8 @@ export function WaitlistForm({
           Você tá na lista.
         </h3>
         <p className="mt-2 text-sm text-vigia-ink-muted">
-          Te mando mensagem no WhatsApp quando liberarmos o acesso antecipado.
-          Acompanha por lá — é onde a gente se fala.
+          Te mando mensagem quando liberarmos o acesso antecipado. Acompanha
+          por lá — é onde a gente se fala.
         </p>
       </div>
     );
@@ -154,7 +208,12 @@ export function WaitlistForm({
         </fieldset>
       )}
 
-      <div className={cn("grid gap-3", compact ? "grid-cols-1" : "sm:grid-cols-[1fr_1fr_auto]")}>
+      <div
+        className={cn(
+          "grid gap-3",
+          compact ? "grid-cols-1" : "sm:grid-cols-[1fr_1.4fr_auto]"
+        )}
+      >
         <div className="space-y-1.5">
           <Label htmlFor={nomeId} className="sr-only">
             Nome
@@ -173,34 +232,30 @@ export function WaitlistForm({
           />
         </div>
         <div className="space-y-1.5">
-          <Label htmlFor={whatsappId} className="sr-only">
-            WhatsApp
+          <Label htmlFor={contatoId} className="sr-only">
+            Email ou WhatsApp
           </Label>
           <Input
-            id={whatsappId}
-            name="whatsapp"
-            type="tel"
-            inputMode="tel"
-            placeholder="(11) 91234-5678"
-            value={whatsapp}
-            onChange={(e) => {
-              const formatted = formatWhatsapp(e.target.value);
-              setWhatsapp(formatted);
-              if (whatsappError) setWhatsappError("");
-            }}
-            autoComplete="tel"
+            id={contatoId}
+            name="contato"
+            type="text"
+            inputMode="email"
+            placeholder="Email ou WhatsApp"
+            value={contato}
+            onChange={handleContatoChange}
+            autoComplete="email"
             required
             disabled={status === "loading"}
-            aria-invalid={!!whatsappError}
-            aria-describedby={whatsappError ? `${whatsappId}-err` : undefined}
+            aria-invalid={!!contatoError}
+            aria-describedby={contatoError ? `${contatoId}-err` : undefined}
             className="h-12"
           />
-          {whatsappError && (
+          {contatoError && (
             <p
-              id={`${whatsappId}-err`}
+              id={`${contatoId}-err`}
               className="text-xs text-vigia-down"
             >
-              {whatsappError}
+              {contatoError}
             </p>
           )}
         </div>
@@ -208,10 +263,7 @@ export function WaitlistForm({
           type="submit"
           size="lg"
           disabled={status === "loading"}
-          className={cn(
-            "h-12 w-full sm:w-auto",
-            compact ? "" : "sm:px-6"
-          )}
+          className={cn("h-12 w-full sm:w-auto", compact ? "" : "sm:px-6")}
         >
           {status === "loading" ? (
             <>
@@ -229,6 +281,10 @@ export function WaitlistForm({
           {errorMsg}
         </p>
       )}
+
+      <p className="text-xs text-vigia-ink-muted">
+        Sem cartão. Acesso antecipado + 40% off vitalício pra fundadores.
+      </p>
     </form>
   );
 }

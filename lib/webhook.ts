@@ -5,10 +5,14 @@
  * (Executar como: Eu | Acesso: Qualquer pessoa). O script no servidor
  * faz appendRow() em uma planilha com as colunas:
  *
- *   timestamp, nome, whatsapp, price_range, source, user_agent, referrer
+ *   timestamp | nome | email | whatsapp | price_range | source | user_agent | referrer
  *
  * Veja `scripts/apps-script-webhook.gs` no repositório para o snippet
  * completo que cola no editor do Apps Script.
+ *
+ * O form da LP usa um único campo "contato" que aceita email OU WhatsApp
+ * (auto-detectado pelo client). Aqui no payload eles são enviados em
+ * colunas separadas pra facilitar filtro/sort na planilha.
  */
 
 const DEFAULT_ENDPOINT = process.env.NEXT_PUBLIC_WAITLIST_WEBHOOK_URL || "";
@@ -17,7 +21,8 @@ export type WaitlistSource = "hero" | "pricing" | "final";
 
 export interface WaitlistPayload {
   nome: string;
-  whatsapp: string;
+  email?: string;
+  whatsapp?: string;
   price_range?: string;
   source: WaitlistSource;
 }
@@ -28,6 +33,11 @@ export interface SubmitResult {
 }
 
 const BR_WHATSAPP_REGEX = /^\(?\d{2}\)?\s?9?\d{4}-?\d{4}$/;
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+export function isValidEmail(value: string): boolean {
+  return EMAIL_REGEX.test(value.trim());
+}
 
 export function isValidWhatsapp(value: string): boolean {
   const digits = value.replace(/\D/g, "");
@@ -76,7 +86,8 @@ export async function submitWaitlist(
     const body = {
       timestamp: new Date().toISOString(),
       nome: payload.nome.trim(),
-      whatsapp: normalizeWhatsapp(payload.whatsapp),
+      email: payload.email?.trim() || "",
+      whatsapp: payload.whatsapp ? normalizeWhatsapp(payload.whatsapp) : "",
       price_range: payload.price_range ?? "",
       source: payload.source,
       user_agent:
