@@ -10,7 +10,6 @@ import {
   formatWhatsapp,
   isValidEmail,
   isValidWhatsapp,
-  normalizeWhatsapp,
   submitWaitlist,
   type WaitlistSource,
 } from "@/lib/webhook";
@@ -23,11 +22,10 @@ interface WaitlistFormProps {
   showPriceQuestion?: boolean;
   ctaText?: string;
   className?: string;
-  compact?: boolean;
 }
 
 const PRICE_OPTIONS: { value: string; label: string }[] = [
-  { value: "9.99-19.99", label: "R$ 9,99 – R$ 19,99" },
+  { value: "9.99", label: "R$ 9,99" },
   { value: "19.99", label: "R$ 19,99" },
   { value: "29.99", label: "R$ 29,99" },
   { value: "39.99", label: "R$ 39,99" },
@@ -36,20 +34,6 @@ const PRICE_OPTIONS: { value: string; label: string }[] = [
   { value: "69.99", label: "R$ 69,99" },
 ];
 
-/**
- * Detecta o tipo de contato digitado:
- * - contém "@" → email
- * - contém qualquer dígito → WhatsApp
- * - caso contrário, desconhecido (texto livre)
- */
-function detectContactType(
-  value: string
-): "email" | "whatsapp" | "unknown" {
-  if (value.includes("@")) return "email";
-  if (/\d/.test(value)) return "whatsapp";
-  return "unknown";
-}
-
 export function WaitlistForm({
   source,
   priceRange,
@@ -57,13 +41,14 @@ export function WaitlistForm({
   showPriceQuestion = false,
   ctaText = "Entrar na lista de espera",
   className,
-  compact = false,
 }: WaitlistFormProps) {
   const nomeId = useId();
-  const contatoId = useId();
+  const emailId = useId();
+  const whatsappId = useId();
 
   const [nome, setNome] = useState("");
-  const [contato, setContato] = useState("");
+  const [email, setEmail] = useState("");
+  const [whatsapp, setWhatsapp] = useState("");
   const [selectedRange, setSelectedRange] = useState<string | undefined>(
     priceRange
   );
@@ -71,19 +56,17 @@ export function WaitlistForm({
     "idle" | "loading" | "success" | "error"
   >("idle");
   const [errorMsg, setErrorMsg] = useState("");
-  const [contatoError, setContatoError] = useState("");
+  const [emailError, setEmailError] = useState("");
+  const [whatsappError, setWhatsappError] = useState("");
 
-  const handleContatoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const raw = e.target.value;
-    const type = detectContactType(raw);
+  const handleWhatsappChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setWhatsapp(formatWhatsapp(e.target.value));
+    if (whatsappError) setWhatsappError("");
+  };
 
-    if (type === "whatsapp") {
-      setContato(formatWhatsapp(raw));
-    } else {
-      setContato(raw);
-    }
-
-    if (contatoError) setContatoError("");
+  const handleEmailChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setEmail(e.target.value);
+    if (emailError) setEmailError("");
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -91,31 +74,40 @@ export function WaitlistForm({
 
     if (nome.trim().length < 2) {
       setErrorMsg("Coloca teu nome aí.");
+      setEmailError("");
+      setWhatsappError("");
       return;
     }
 
-    const trimmedContato = contato.trim();
-    if (trimmedContato.length === 0) {
-      setContatoError("Coloca teu email ou WhatsApp.");
+    const trimmedEmail = email.trim();
+    const trimmedWhatsapp = whatsapp.trim();
+
+    if (trimmedEmail.length === 0 && trimmedWhatsapp.length === 0) {
       setErrorMsg("");
+      setEmailError("");
+      setWhatsappError("Coloca pelo menos teu email ou WhatsApp.");
       return;
     }
 
-    const type = detectContactType(trimmedContato);
-    if (type === "email" && !isValidEmail(trimmedContato)) {
-      setContatoError("Esse email não parece válido. Dá uma olhada?");
-      setErrorMsg("");
-      return;
+    let hasError = false;
+    if (trimmedEmail.length > 0 && !isValidEmail(trimmedEmail)) {
+      setEmailError("Esse email não parece válido. Dá uma olhada?");
+      hasError = true;
+    } else {
+      setEmailError("");
     }
-    if (type === "whatsapp" && !isValidWhatsapp(trimmedContato)) {
-      setContatoError("Esse WhatsApp não tá completo. Ex: (11) 91234-5678");
-      setErrorMsg("");
-      return;
+
+    if (
+      trimmedWhatsapp.length > 0 &&
+      !isValidWhatsapp(trimmedWhatsapp)
+    ) {
+      setWhatsappError("Esse WhatsApp não tá completo. Ex: (11) 91234-5678");
+      hasError = true;
+    } else {
+      setWhatsappError("");
     }
-    if (type === "unknown") {
-      setContatoError(
-        "Coloca um email ou WhatsApp válido. Ex: voce@email.com ou (11) 91234-5678"
-      );
+
+    if (hasError) {
       setErrorMsg("");
       return;
     }
@@ -126,14 +118,12 @@ export function WaitlistForm({
     }
 
     setErrorMsg("");
-    setContatoError("");
     setStatus("loading");
 
     const result = await submitWaitlist({
       nome,
-      email: type === "email" ? trimmedContato : "",
-      whatsapp:
-        type === "whatsapp" ? normalizeWhatsapp(trimmedContato) : "",
+      email: trimmedEmail,
+      whatsapp: trimmedWhatsapp,
       price_range: selectedRange,
       source,
     });
@@ -208,13 +198,8 @@ export function WaitlistForm({
         </fieldset>
       )}
 
-      <div
-        className={cn(
-          "grid gap-3",
-          compact ? "grid-cols-1" : "sm:grid-cols-[1fr_1.4fr_auto]"
-        )}
-      >
-        <div className="space-y-1.5">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <div className="space-y-1.5 sm:col-span-1">
           <Label htmlFor={nomeId} className="sr-only">
             Nome
           </Label>
@@ -231,50 +216,82 @@ export function WaitlistForm({
             className="h-12"
           />
         </div>
-        <div className="space-y-1.5">
-          <Label htmlFor={contatoId} className="sr-only">
-            Email ou WhatsApp
+        <div className="space-y-1.5 sm:col-span-1">
+          <Label htmlFor={emailId} className="sr-only">
+            Email
           </Label>
           <Input
-            id={contatoId}
-            name="contato"
-            type="text"
+            id={emailId}
+            name="email"
+            type="email"
             inputMode="email"
-            placeholder="Email ou WhatsApp"
-            value={contato}
-            onChange={handleContatoChange}
+            placeholder="voce@email.com"
+            value={email}
+            onChange={handleEmailChange}
             autoComplete="email"
-            required
             disabled={status === "loading"}
-            aria-invalid={!!contatoError}
-            aria-describedby={contatoError ? `${contatoId}-err` : undefined}
+            aria-invalid={!!emailError}
+            aria-describedby={emailError ? `${emailId}-err` : undefined}
             className="h-12"
           />
-          {contatoError && (
+          {emailError && (
             <p
-              id={`${contatoId}-err`}
+              id={`${emailId}-err`}
               className="text-xs text-vigia-down"
             >
-              {contatoError}
+              {emailError}
             </p>
           )}
         </div>
-        <Button
-          type="submit"
-          size="lg"
-          disabled={status === "loading"}
-          className={cn("h-12 w-full sm:w-auto", compact ? "" : "sm:px-6")}
-        >
-          {status === "loading" ? (
-            <>
-              <Loader2 className="h-4 w-4 animate-spin" />
-              Enviando...
-            </>
-          ) : (
-            ctaText
+        <div className="space-y-1.5 sm:col-span-1">
+          <Label htmlFor={whatsappId} className="sr-only">
+            WhatsApp
+          </Label>
+          <Input
+            id={whatsappId}
+            name="whatsapp"
+            type="tel"
+            inputMode="tel"
+            placeholder="(11) 91234-5678"
+            value={whatsapp}
+            onChange={handleWhatsappChange}
+            autoComplete="tel"
+            disabled={status === "loading"}
+            aria-invalid={!!whatsappError}
+            aria-describedby={whatsappError ? `${whatsappId}-err` : undefined}
+            className="h-12"
+          />
+          {whatsappError && (
+            <p
+              id={`${whatsappId}-err`}
+              className="text-xs text-vigia-down"
+            >
+              {whatsappError}
+            </p>
           )}
-        </Button>
+        </div>
+        <div className="flex items-stretch sm:col-span-1">
+          <Button
+            type="submit"
+            size="lg"
+            disabled={status === "loading"}
+            className="h-12 w-full"
+          >
+            {status === "loading" ? (
+              <>
+                <Loader2 className="h-4 w-4 animate-spin" />
+                Enviando...
+              </>
+            ) : (
+              ctaText
+            )}
+          </Button>
+        </div>
       </div>
+
+      <p className="text-[11px] font-medium uppercase tracking-wider text-vigia-ink-muted">
+        Pelo menos um é obrigatório
+      </p>
 
       {errorMsg && (
         <p className="text-sm text-vigia-down" role="alert">
@@ -283,7 +300,7 @@ export function WaitlistForm({
       )}
 
       <p className="text-xs text-vigia-ink-muted">
-        Sem cartão. Acesso antecipado + 40% off vitalício pra fundadores.
+        Sem cartão. Acesso antecipado + 40% off pra fundadores.
       </p>
     </form>
   );

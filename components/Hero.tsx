@@ -117,7 +117,7 @@ export function Hero() {
             </div>
             <div className="flex items-center gap-1.5">
               <Zap className="h-3.5 w-3.5 text-vigia-teal" />
-              Acesso antecipado vitalício pra fundadores
+              Acesso antecipado pra fundadores
             </div>
             <div className="flex items-center gap-1.5">
               <Users className="h-3.5 w-3.5 text-vigia-teal" />

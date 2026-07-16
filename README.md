@@ -62,8 +62,10 @@ npm run dev
 5. Copie a URL `/exec` e coloque em `.env.local` como `NEXT_PUBLIC_WAITLIST_WEBHOOK_URL`
 6. Pronto — cada submit do form vira uma nova linha na planilha
 
-> O form da LP usa um único campo "Contato" que aceita email OU WhatsApp
-> (auto-detectado). Na planilha, um dos dois sempre fica vazio por linha.
+> O form da LP tem dois campos separados — **Email** e **WhatsApp**.
+> Pelo menos um é obrigatório: o usuário pode preencher só o email,
+> só o WhatsApp, ou os dois. Na planilha, cada coluna é independente:
+> a linha fica com `email` preenchido, `whatsapp` preenchido, ou os dois.
 > O campo `source` indica de qual seção o lead veio: `hero`, `pricing` ou `final`.
 
 ## Design system
@@ -102,9 +104,13 @@ compensa o header fixo.
 ## Validação pós-implantação
 
 - [ ] Lighthouse mobile ≥ 95 em todas as categorias
-- [ ] Form em `#preco` aceita email OU WhatsApp, e valida cada um corretamente
-- [ ] Form em `#final-cta` aceita email OU WhatsApp, e valida cada um corretamente
-- [ ] Planilha recebe linhas com `email` OU `whatsapp` preenchido (nunca os dois vazios)
+- [ ] Form em `#preco` e `#final-cta` aceita email e/ou WhatsApp
+- [ ] Submit com ambos os campos vazios é bloqueado com erro claro
+- [ ] Submit com só email válido funciona
+- [ ] Submit com só WhatsApp válido funciona
+- [ ] Submit com ambos válidos funciona
+- [ ] Submit com campo inválido mostra erro inline no campo errado
+- [ ] Planilha recebe linhas com `email` e/ou `whatsapp` preenchido
 - [ ] Coluna `source` corretamente preenchida (`hero` / `pricing` / `final`)
 - [ ] Coluna `price_range` preenchida quando vier da seção de preço
 - [ ] Scroll do CTA do hero (e do header) rola suave até `#preco` com offset do header

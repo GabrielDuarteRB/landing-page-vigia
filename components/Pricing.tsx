@@ -76,7 +76,6 @@ export function Pricing() {
                 priceRange={selectedRange}
                 onPriceRangeChange={setSelectedRange}
                 ctaText="Quero meu desconto de fundador"
-                compact
               />
             </div>
 
