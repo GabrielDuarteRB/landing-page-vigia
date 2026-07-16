@@ -1,36 +1,101 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# VIGIA — Landing Page
 
-## Getting Started
+Landing page de validação para o VIGIA, monitor de uptime para agências web no Brasil. Foco em captura de leads para lista de espera + pesquisa de preço (price research).
 
-First, run the development server:
+## Stack
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+- Next.js 14 (App Router) + TypeScript
+- Tailwind CSS + ShadCN UI (customizado)
+- Sora (Google Fonts) — display + body
+- Zero JS desnecessário — CSS animations + IntersectionObserver
+- Webhook via Google Apps Script → Google Sheets
+
+## Estrutura
+
+```
+vigia/
+├── app/
+│   ├── layout.tsx          # Metadata SEO + JSON-LD Organization
+│   ├── page.tsx            # Composição das seções
+│   └── globals.css         # Design system (CSS variables + tokens)
+├── components/
+│   ├── ui/                 # ShadCN customizado
+│   ├── Header.tsx          # Logo sticky + CTA
+│   ├── Hero.tsx            # H1 + form + status bar animada
+│   ├── HowItWorks.tsx      # 3 passos
+│   ├── Differentials.tsx   # 5 cards (white label em destaque)
+│   ├── WhiteLabel.tsx      # Mockup status page + WhatsApp alert
+│   ├── Testimonials.tsx    # 3 placeholders
+│   ├── Pricing.tsx         # Questionário de preço + form
+│   ├── FAQ.tsx             # 5 perguntas em accordion
+│   ├── FinalCTA.tsx        # CTA final com vagas limitadas
+│   ├── Footer.tsx          # Multi-coluna
+│   └── WaitlistForm.tsx    # Form reutilizável (3 instâncias)
+├── lib/
+│   ├── utils.ts            # cn() helper
+│   └── webhook.ts          # submitWaitlist + validação WhatsApp BR
+├── scripts/
+│   └── apps-script-webhook.gs   # Snippet do Google Apps Script
+└── public/
+    ├── favicon.svg
+    └── og-image.png        # 1200x630, gerado de og-image.svg
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Setup
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+npm install
+cp .env.example .env.local
+# preencha NEXT_PUBLIC_WAITLIST_WEBHOOK_URL
+npm run dev
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Configurando o webhook (Google Sheets)
 
-## Learn More
+1. Crie uma planilha nova no Google Sheets com colunas:
+   `timestamp | nome | whatsapp | price_range | source | user_agent | referrer`
+2. Abra **Extensões → Apps Script**
+3. Cole o conteúdo de `scripts/apps-script-webhook.gs` no editor
+4. **Implantar → Nova implantação → App da Web**
+   - Executar como: **Eu**
+   - Acesso: **Qualquer pessoa**
+5. Copie a URL `/exec` e coloque em `.env.local` como `NEXT_PUBLIC_WAITLIST_WEBHOOK_URL`
+6. Pronto — cada submit do form vira uma nova linha na planilha
 
-To learn more about Next.js, take a look at the following resources:
+## Design system
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Cores e tokens definidos em `app/globals.css` (CSS variables) e `tailwind.config.ts` (extend).
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+- **Background primário:** `#0F1729` (azul petróleo) — hero, header, white label
+- **Background claro:** `#F8FAFC` (cinza claro) — seções alternadas
+- **Accent:** `#14B8A6` (teal) — CTAs, links, destaques
+- **Status:** verde `#22C55E` / vermelho `#EF4444` / âmbar `#F59E0B`
+- **Texto principal:** `#0F1729` sobre claro, `#FFFFFF` sobre escuro
+- **Fonte:** Sora (pesos 300-800) via `next/font/google`
 
-## Deploy on Vercel
+## Seções da LP
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+1. **Hero** — dor + promessa + form + status bar animada
+2. **Como funciona** — 3 passos
+3. **Diferenciais** — 5 cards (white label em destaque com badge "Top 1")
+4. **White label** — mockup de status page + alerta WhatsApp
+5. **Depoimentos** — 3 placeholders para beta testers
+6. **Preço** — questionário de 7 faixas + form com desconto de fundador
+7. **FAQ** — 5 perguntas com accordion
+8. **CTA final** — vagas limitadas (50 agências) + form
+9. **Footer** — contato + redes sociais
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## CTAs (todos apontam para o mesmo objetivo)
+
+- Hero: "Entrar na lista de espera"
+- Pricing: "Quero meu desconto de fundador"
+- Final: "Garantir minha vaga"
+
+## Validação pós-implantação
+
+- [ ] Lighthouse mobile ≥ 95 em todas as categorias
+- [ ] Form submete em hero, pricing e final
+- [ ] Planilha recebe linhas com `source` correto
+- [ ] Coluna `price_range` preenchida quando vier da seção de preço
+- [ ] Responsivo em 360px, 768px e 1280px
+- [ ] Acessibilidade: navegação por teclado, labels associados
