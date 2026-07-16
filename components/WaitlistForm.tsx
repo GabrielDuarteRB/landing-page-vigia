@@ -152,7 +152,7 @@ export function WaitlistForm({
         </h3>
         <p className="mt-2 text-sm text-vigia-ink-muted">
           Te mando mensagem quando liberarmos o acesso antecipado. Acompanha
-          por lá — é onde a gente se fala.
+          por lá é onde a gente se fala.
         </p>
       </div>
     );
@@ -300,7 +300,7 @@ export function WaitlistForm({
       )}
 
       <p className="text-xs text-vigia-ink-muted">
-        Sem cartão. Acesso antecipado + 40% off pra fundadores.
+        Sem cartão. Acesso antecipado + 40% off nos 6 primeiros meses pra fundadores.
       </p>
     </form>
   );

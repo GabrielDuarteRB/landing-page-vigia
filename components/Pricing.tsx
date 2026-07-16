@@ -75,7 +75,7 @@ export function Pricing() {
                 showPriceQuestion
                 priceRange={selectedRange}
                 onPriceRangeChange={setSelectedRange}
-                ctaText="Quero meu desconto de fundador"
+                ctaText="Quero meu desconto"
               />
             </div>
 

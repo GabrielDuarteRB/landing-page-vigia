@@ -74,30 +74,20 @@ export function Footer() {
             <ul className="mt-4 space-y-2 text-sm text-vigia-ink-muted">
               <li>
                 <a
-                  href="mailto:ola@vigia.app"
+                  href="mailto:vigia.app@outlook.com"
                   className="transition-colors hover:text-vigia-teal"
                 >
-                  ola@vigia.app
+                  vigia.app@outlook.com
                 </a>
               </li>
               <li>
                 <a
-                  href="https://instagram.com/vigia.app"
+                  href="https://www.instagram.com/vigia.app_/"
                   className="transition-colors hover:text-vigia-teal"
                   target="_blank"
                   rel="noreferrer"
                 >
                   Instagram
-                </a>
-              </li>
-              <li>
-                <a
-                  href="https://linkedin.com/company/vigia"
-                  className="transition-colors hover:text-vigia-teal"
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  LinkedIn
                 </a>
               </li>
             </ul>
